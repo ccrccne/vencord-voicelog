@@ -3,7 +3,7 @@
  * @author cancercocaine
  * @authorId 1425095870399123662
  * @description Guarda quién entra y sale del canal de voz en el que estás (con hora), para ver a los que entran un segundo y se van. Pasa el ratón por la barrita debajo del canal.
- * @version 1.0.1
+ * @version 1.0.2
  * @source https://github.com/ccrccne/vencord-voicelog
  */
 
@@ -37,6 +37,22 @@ const CSS = `
 
 const short = t => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
+// Busca el dispatcher de Discord (el que avisa de los eventos). Discord le cambia el nombre seguido,
+// así que se prueba en los stores y luego en todos los módulos, mirando que tenga subscribe y dispatch.
+function findDispatcher(Webpack, ...stores) {
+    const ok = d => !!d && typeof d.subscribe === "function" && typeof d.dispatch === "function" && typeof d.unsubscribe === "function";
+    for (const store of stores) {
+        if (!store) continue;
+        if (ok(store._dispatcher)) return store._dispatcher;
+        for (const key of Object.keys(store)) {
+            try { if (ok(store[key])) return store[key]; } catch { }
+        }
+    }
+    const found = Webpack.getModule(ok, { searchExports: true }) ?? Webpack.getModule(ok);
+    if (!found) throw new Error("No se encontró el dispatcher de Discord.");
+    return found;
+}
+
 module.exports = class VoiceLog {
     constructor(meta) {
         this.api = new BdApi(meta.name);
@@ -57,14 +73,12 @@ module.exports = class VoiceLog {
         this.SelectedChannelStore = Webpack.getStore("SelectedChannelStore");
         this.VoiceStateStore = Webpack.getStore("VoiceStateStore");
         this.profiles = Webpack.getByKeys("openUserProfileModal") ?? Webpack.getByKeys("openUserProfileModal", { searchExports: true });
-        // Discord cambió cómo exporta el dispatcher: se toma del store y, si no, se busca también dentro de los exports.
-        this.dispatcher = this.UserStore?._dispatcher
-            ?? Webpack.getByKeys("dispatch", "subscribe", "unsubscribe", { searchExports: true });
+        this.dispatcher = findDispatcher(Webpack, this.UserStore, this.ChannelStore, this.VoiceStateStore, this.SelectedChannelStore);
 
         DOM.addStyle(CSS);
         this.dispatcher.subscribe("VOICE_CHANNEL_SELECT", this.onSelect);
         this.dispatcher.subscribe("VOICE_STATE_UPDATES", this.onVoiceStates);
-        this.setMyChannel(this.SelectedChannelStore.getVoiceChannelId() ?? null);
+        this.setMyChannel(this.SelectedChannelStore?.getVoiceChannelId() ?? null);
 
         this.patchVoiceList();
     }
@@ -184,7 +198,7 @@ module.exports = class VoiceLog {
             };
         }, []);
 
-        if (channel.id !== this.SelectedChannelStore.getVoiceChannelId()) return null;
+        if (channel.id !== this.SelectedChannelStore?.getVoiceChannelId()) return null;
 
         const h = React.createElement;
         const list = this.entries;
