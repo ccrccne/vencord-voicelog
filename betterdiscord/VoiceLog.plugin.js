@@ -3,7 +3,7 @@
  * @author cancercocaine
  * @authorId 1425095870399123662
  * @description Guarda quién entra y sale del canal de voz en el que estás (con hora), para ver a los que entran un segundo y se van. Pasa el ratón por la barrita debajo del canal.
- * @version 1.0.0
+ * @version 1.0.1
  * @source https://github.com/ccrccne/vencord-voicelog
  */
 
@@ -56,8 +56,10 @@ module.exports = class VoiceLog {
         this.GuildMemberStore = Webpack.getStore("GuildMemberStore");
         this.SelectedChannelStore = Webpack.getStore("SelectedChannelStore");
         this.VoiceStateStore = Webpack.getStore("VoiceStateStore");
-        this.profiles = Webpack.getByKeys("openUserProfileModal");
-        this.dispatcher = Webpack.getByKeys("dispatch", "subscribe", "unsubscribe");
+        this.profiles = Webpack.getByKeys("openUserProfileModal") ?? Webpack.getByKeys("openUserProfileModal", { searchExports: true });
+        // Discord cambió cómo exporta el dispatcher: se toma del store y, si no, se busca también dentro de los exports.
+        this.dispatcher = this.UserStore?._dispatcher
+            ?? Webpack.getByKeys("dispatch", "subscribe", "unsubscribe", { searchExports: true });
 
         DOM.addStyle(CSS);
         this.dispatcher.subscribe("VOICE_CHANNEL_SELECT", this.onSelect);
