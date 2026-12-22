@@ -1,5 +1,9 @@
 # VoiceLog
 
+<p align="center"><a href="https://ccrccne.github.io/mochicord/"><img src="https://raw.githubusercontent.com/ccrccne/mochicord/main/web/banner.png" width="720" alt="Mochicord: tus plugins, en los dos Discord"></a></p>
+
+> **VoiceLog viene incluido en [Mochicord](https://ccrccne.github.io/mochicord/)**, mi propio programa de plugins para el Discord normal y Discord Phoenix. Lo activas con un botón, junto a mis otros plugins y cientos más. La descarga estará muy pronto en [su página](https://ccrccne.github.io/mochicord/).
+
 ¿Alguien se metió a tu llamada, estuvo dos segundos y se fue sin decir nada? Con esto sabes quién fue.
 
 VoiceLog anota quién entra y quién sale del canal de voz donde estás, y a qué hora. Debajo de la gente del canal queda una barrita que casi no se nota; pasas el ratón y te sale la lista. Le das clic a alguien y se abre su perfil.
